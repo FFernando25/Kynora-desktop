@@ -1,0 +1,43 @@
+name: Import KYNORA DESKTOP 2.0.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="KYNORA-DESKTOP-2.0.0-com-atualizador.zip"
+          test -f "$ARCHIVE" || {
+            echo "::error::Upload $ARCHIVE to the repository root before running this workflow."
+            exit 1
+          }
+          mkdir -p /tmp/kynora-import
+          unzip -q "$ARCHIVE" -d /tmp/kynora-import
+          test -d /tmp/kynora-import/kynora-desktop
+          cp -a /tmp/kynora-import/kynora-desktop/. .
+          rm -f "$ARCHIVE"
+
+      - name: Commit imported project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update KYNORA DESKTOP to 2.0.0"
+            git push
+          fi

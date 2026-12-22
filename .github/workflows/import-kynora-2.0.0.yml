@@ -1,6 +1,8 @@
 name: Import KYNORA DESKTOP 2.0.0
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,21 +16,29 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify and extract project archive
+        id: archive
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="KYNORA-DESKTOP-2.0.0-com-atualizador.zip"
-          test -f "$ARCHIVE" || {
-            echo "::error::Upload $ARCHIVE to the repository root before running this workflow."
-            exit 1
-          }
+          ARCHIVE="v2 KYNORA-DESKTOP-2.0.0-projeto.zip"
+          if [ ! -f "$ARCHIVE" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No project archive found; nothing to import."
+            exit 0
+          fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
           mkdir -p /tmp/kynora-import
           unzip -q "$ARCHIVE" -d /tmp/kynora-import
-          test -d /tmp/kynora-import/kynora-desktop
-          cp -a /tmp/kynora-import/kynora-desktop/. .
+          PROJECT_ROOT="$(find /tmp/kynora-import -type f -name settings.gradle.kts -print -quit | xargs -r dirname)"
+          if [ -z "$PROJECT_ROOT" ]; then
+            echo "::error::Could not find settings.gradle.kts in the uploaded ZIP."
+            exit 1
+          fi
+          cp -a "$PROJECT_ROOT"/. .
           rm -f "$ARCHIVE"
 
       - name: Commit imported project
+        if: steps.archive.outputs.present == 'true'
         shell: bash
         run: |
           set -euo pipefail

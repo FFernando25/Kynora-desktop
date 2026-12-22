@@ -35,6 +35,9 @@ jobs:
             exit 1
           fi
           cp -a "$PROJECT_ROOT"/. .
+          # GitHub blocks GITHUB_TOKEN from pushing new workflow files.
+          # The APK workflow will be added separately through the GitHub API.
+          rm -f .github/workflows/build-apk.yml
           rm -f "$ARCHIVE"
 
       - name: Commit imported project

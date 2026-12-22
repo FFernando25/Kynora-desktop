@@ -1,4 +1,4 @@
-name: Build KYNORA DESKTOP APK
+name: Build KYNORA DESKTOP APK 2.0.0
 
 on:
   push:
@@ -21,18 +21,18 @@ jobs:
           java-version: '17'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - name: Run tests and build APK
-        run: gradle testDebugUnitTest assembleDebug --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
       - name: Rename APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/KYNORA-DESKTOP-v1.0.0-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/KYNORA-DESKTOP-v2.0.0-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KYNORA-DESKTOP-apk
-          path: dist/KYNORA-DESKTOP-v1.0.0-debug.apk
+          name: KYNORA-DESKTOP-v2.0.0-apk
+          path: dist/KYNORA-DESKTOP-v2.0.0-debug.apk
           if-no-files-found: error
           retention-days: 30

@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.kynora.engine3d'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.kynora.engine3d'
+        minSdk 23
+        targetSdk 35
+        versionCode 4
+        versionName '0.4'
+    }
+}
